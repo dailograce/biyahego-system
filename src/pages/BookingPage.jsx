@@ -3,12 +3,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { submitBooking, updateDraft } from "../store/bookingSlice.js";
 import { fetchRoutes } from "../store/routeSlice.js";
+import { PASSENGER_TYPES, computeFare } from "../utils/fare.js";
+import { checkBookingRisk } from "../utils/security.js";
 
 function BookingPage() {
   const dispatch = useDispatch();
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState({});
   const draft = useSelector((state) => state.booking);
+  const tickets = draft.savedTickets;
   const { items, status, selectedRouteId } = useSelector((state) => state.routes);
 
   useEffect(() => {
@@ -28,6 +31,11 @@ function BookingPage() {
     [items, draft.routeId]
   );
 
+  const breakdown = useMemo(
+    () => computeFare(selectedRoute?.fare, draft.seats, draft.passengerType),
+    [selectedRoute, draft.seats, draft.passengerType]
+  );
+
   const validate = () => {
     const nextErrors = {};
     if (draft.passenger.trim().length < 3) {
@@ -42,6 +50,7 @@ function BookingPage() {
     if (Number(draft.seats) < 1 || Number(draft.seats) > 6) {
       nextErrors.seats = "Reserve 1 to 6 seats only.";
     }
+    Object.assign(nextErrors, { ...checkBookingRisk(draft, tickets), ...nextErrors });
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -50,7 +59,7 @@ function BookingPage() {
     event.preventDefault();
     setSubmitted(false);
     if (!validate()) return;
-    dispatch(submitBooking());
+    dispatch(submitBooking(breakdown));
     setSubmitted(true);
   };
 
@@ -68,7 +77,7 @@ function BookingPage() {
         {submitted && (
           <p className="success-message" role="status">
             <CheckCircle2 size={18} aria-hidden="true" />
-            Booking saved to local ticket state.
+            Seat held for 10 minutes. Open Tickets and pay to confirm it.
           </p>
         )}
 
@@ -125,6 +134,31 @@ function BookingPage() {
           {errors.seats && <span className="field-error">{errors.seats}</span>}
         </label>
 
+        <label>
+          Passenger type
+          <select value={draft.passengerType} onChange={(event) => dispatch(updateDraft({ passengerType: event.target.value }))}>
+            {Object.entries(PASSENGER_TYPES).map(([key, type]) => (
+              <option key={key} value={key}>{type.label}{type.rate ? " (20% off)" : ""}</option>
+            ))}
+          </select>
+          {draft.passengerType !== "regular" && (
+            <span className="field-hint">{PASSENGER_TYPES[draft.passengerType].law}. Discount covers one seat, the ID holder's. The ID is checked by the driver at boarding.</span>
+          )}
+        </label>
+
+        {draft.passengerType !== "regular" && (
+          <label>
+            ID number
+            <input
+              value={draft.idNumber}
+              onChange={(event) => dispatch(updateDraft({ idNumber: event.target.value }))}
+              aria-invalid={Boolean(errors.idNumber)}
+              placeholder="Student / OSCA / PWD ID number"
+            />
+            {errors.idNumber && <span className="field-error">{errors.idNumber}</span>}
+          </label>
+        )}
+
         <button className="primary-button" type="submit">
           <TicketPlus size={18} aria-hidden="true" />
           Save booking
@@ -151,7 +185,17 @@ function BookingPage() {
               </div>
               <div>
                 <dt>Estimated total</dt>
-                <dd>PHP {selectedRoute.fare * Number(draft.seats || 0)}</dd>
+                <dd>PHP {breakdown.subtotal}</dd>
+              </div>
+              {breakdown.discount > 0 && (
+                <div>
+                  <dt>{PASSENGER_TYPES[draft.passengerType].label} discount (20%)</dt>
+                  <dd>- PHP {breakdown.discount}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Amount to pay</dt>
+                <dd><strong>PHP {breakdown.total}</strong></dd>
               </div>
             </dl>
           </>

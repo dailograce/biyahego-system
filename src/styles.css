@@ -928,3 +928,15 @@ button {
     padding: 34px 20px;
   }
 }
+
+/* Step 1: discounts, payment hold, boarding PIN */
+.field-hint { display: block; margin-top: 4px; color: var(--muted); font-size: 0.82rem; font-weight: 400; }
+.ticket-meta { margin: 4px 0; color: var(--muted); font-size: 0.9rem; }
+.hold-timer, .pin-box { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 0.88rem; }
+.hold-timer { color: #8a5a00; }
+.pin-box { color: var(--brand-dark); }
+.pin-box strong { letter-spacing: 3px; font-size: 1.05rem; }
+.ticket-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.status-badge.pending-payment { background: #fff4d6; color: #8a5a00; }
+.status-badge.confirmed { background: #dff5ea; color: var(--success); }
+.status-badge.expired, .status-badge.cancelled { background: #eceff3; color: var(--muted); }
