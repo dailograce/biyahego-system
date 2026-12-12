@@ -940,3 +940,16 @@ button {
 .status-badge.pending-payment { background: #fff4d6; color: #8a5a00; }
 .status-badge.confirmed { background: #dff5ea; color: var(--success); }
 .status-badge.expired, .status-badge.cancelled { background: #eceff3; color: var(--muted); }
+
+/* Step 2: driver side and no-show handling */
+.role-picker { display: flex; gap: 18px; align-items: center; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; margin: 0; }
+.role-picker legend { padding: 0 6px; font-size: 0.85rem; color: var(--muted); }
+.driver-route { display: grid; gap: 6px; max-width: 520px; font-weight: 600; }
+.driver-actions { display: grid; gap: 10px; margin-top: 12px; max-width: 360px; }
+.alert-box { margin-top: 10px; padding: 10px 12px; border: 1px solid #f1c27d; background: #fff8ea; border-radius: var(--radius); }
+.alert-box p { margin: 0 0 8px; font-size: 0.9rem; }
+.demo-toggle { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--muted); }
+.status-badge.boarded { background: #dff5ea; color: var(--success); }
+.status-badge.refunded { background: #e3edff; color: #1d4ed8; }
+.status-badge.passenger-no-show { background: #fde8e6; color: var(--danger); }
+.primary-button:disabled, .secondary-button:disabled { opacity: 0.5; cursor: not-allowed; }

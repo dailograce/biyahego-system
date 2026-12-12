@@ -1,7 +1,8 @@
 import { Clock3, QrCode, ShieldCheck, TicketCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { cancelTicket, expireHolds, payTicket } from "../store/bookingSlice.js";
+import { cancelTicket, expireHolds, payTicket, reportDriverNoShow } from "../store/bookingSlice.js";
+import { departureTimestamp, graceElapsed, GRACE_MINUTES } from "../utils/trip.js";
 import { PASSENGER_TYPES } from "../utils/fare.js";
 
 const slug = (text) => text.toLowerCase().replace(/\s+/g, "-");
@@ -10,7 +11,9 @@ function TicketsPage() {
   const dispatch = useDispatch();
   const tickets = useSelector((state) => state.booking.savedTickets);
   const routes = useSelector((state) => state.routes.items);
+  const tripStatus = useSelector((state) => state.driver.tripStatus);
   const [now, setNow] = useState(Date.now());
+  const [demoLate, setDemoLate] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -35,10 +38,18 @@ function TicketsPage() {
         </div>
         <TicketCheck size={28} aria-hidden="true" />
       </div>
+      <label className="demo-toggle">
+        <input type="checkbox" checked={demoLate} onChange={(event) => setDemoLate(event.target.checked)} />
+        Demo only: pretend {GRACE_MINUTES} minutes have passed since departure
+      </label>
 
       <div className="ticket-list">
         {tickets.map((ticket) => {
           const route = routes.find((item) => item.id === ticket.routeId);
+          const canReport =
+            ticket.status === "Confirmed" && route &&
+            ticket.createdAt <= departureTimestamp(route.departure, now) &&
+            (tripStatus[route.id] === "Departed" || demoLate || graceElapsed(route.departure, now));
           return (
             <article className="ticket" key={ticket.ticketNo}>
               <div className="ticket-main">
@@ -59,6 +70,18 @@ function TicketsPage() {
                 )}
                 {ticket.discount > 0 && ticket.status === "Confirmed" && (
                   <p className="field-hint">Bring your {PASSENGER_TYPES[ticket.passengerType].label} ID. Without it you pay the full fare.</p>
+                )}
+
+                {ticket.status === "Boarded" && (
+                  <p className="pin-box"><ShieldCheck size={16} aria-hidden="true" /> Boarding confirmed by the driver.{ticket.balanceDue > 0 && ` Pay the PHP ${ticket.balanceDue} discount balance to the driver (no valid ID shown).`}</p>
+                )}
+                {ticket.status === "Passenger no-show" && <p className="field-hint">The driver marked you as not present. No refund applies.</p>}
+                {ticket.status === "Refunded" && <p className="pin-box">PHP {ticket.refund} refunded. Reason: {ticket.refundReason}.</p>}
+                {canReport && (
+                  <div className="alert-box">
+                    <p>Driver not here, or left without you? You can report it and get a full refund.</p>
+                    <button type="button" className="secondary-button" onClick={() => dispatch(reportDriverNoShow({ ticketNo: ticket.ticketNo, routeId: ticket.routeId }))}>Report driver no-show</button>
+                  </div>
                 )}
 
                 <div className="ticket-actions">

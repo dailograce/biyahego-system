@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 function LoginPage({ onLogin }) {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({ email: "", password: "", role: "passenger" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
@@ -25,7 +25,7 @@ function LoginPage({ onLogin }) {
     }
 
     const name = form.email.split("@")[0].replace(/[._-]/g, " ");
-    onLogin(name || "Commuter");
+    onLogin(name || "Commuter", form.role);
     navigate("/");
   };
 
@@ -74,6 +74,14 @@ function LoginPage({ onLogin }) {
                 <button type="button" className="password-toggle" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
               </span>
             </label>
+            <fieldset className="role-picker">
+              <legend>Sign in as</legend>
+              {[["passenger", "Passenger"], ["driver", "Driver"]].map(([value, label]) => (
+                <label key={value} className="remember-option">
+                  <input type="radio" name="role" value={value} checked={form.role === value} onChange={() => updateField("role", value)} /> {label}
+                </label>
+              ))}
+            </fieldset>
             <div className="login-options">
               <label className="remember-option"><input type="checkbox" /> Remember me</label>
               <button type="button" className="text-button">Forgot password?</button>

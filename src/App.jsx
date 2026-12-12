@@ -1,11 +1,12 @@
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
-import { BusFront, CalendarCheck, LayoutDashboard, LogOut, Menu, Route as RouteIcon, ShieldCheck, TicketCheck, UserRound, X } from "lucide-react";
+import { BusFront, CalendarCheck, LayoutDashboard, LogOut, Menu, Route as RouteIcon, ClipboardList, ShieldCheck, TicketCheck, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import Dashboard from "./pages/Dashboard.jsx";
 import RoutesPage from "./pages/RoutesPage.jsx";
 import BookingPage from "./pages/BookingPage.jsx";
 import TicketsPage from "./pages/TicketsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import DriverPage from "./pages/DriverPage.jsx";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -14,21 +15,33 @@ const navItems = [
   { to: "/tickets", label: "Tickets", icon: TicketCheck }
 ];
 
+const driverNavItems = [
+  { to: "/driver", label: "Driver Trips", icon: ClipboardList },
+  { to: "/routes", label: "Routes", icon: RouteIcon }
+];
+
 function App() {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(() => sessionStorage.getItem("biyahego-user"));
+  const [role, setRole] = useState(() => sessionStorage.getItem("biyahego-role") || "passenger");
 
-  const login = (name) => {
+  const login = (name, chosenRole = "passenger") => {
     const formattedName = name.replace(/\b\w/g, (letter) => letter.toUpperCase());
     sessionStorage.setItem("biyahego-user", formattedName);
+    sessionStorage.setItem("biyahego-role", chosenRole);
+    setRole(chosenRole);
     setUser(formattedName);
   };
 
   const logout = () => {
     sessionStorage.removeItem("biyahego-user");
+    sessionStorage.removeItem("biyahego-role");
+    setRole("passenger");
     setUser("");
     setOpen(false);
   };
+
+  const items = role === "driver" ? driverNavItems : navItems;
 
   if (!user) {
     return <Routes><Route path="/login" element={<LoginPage onLogin={login} />} /><Route path="*" element={<Navigate to="/login" replace />} /></Routes>;
@@ -45,7 +58,7 @@ function App() {
           </div>
         </div>
         <nav className="nav-list">
-          {navItems.map(({ to, label, icon: Icon }) => (
+          {items.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === "/"} onClick={() => setOpen(false)}>
               <Icon size={19} aria-hidden="true" />
               <span>{label}</span>
@@ -70,17 +83,26 @@ function App() {
           </div>
           <div className="user-status" aria-label={`Signed in as ${user}`}>
             <span className="user-avatar" aria-hidden="true"><UserRound size={17} /></span>
-            <span><strong>{user}</strong><small>Passenger account</small></span>
+            <span><strong>{user}</strong><small>{role === "driver" ? "Driver account" : "Passenger account"}</small></span>
           </div>
         </header>
 
         <main className="content">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/routes" element={<RoutesPage />} />
-            <Route path="/book" element={<BookingPage />} />
-            <Route path="/tickets" element={<TicketsPage />} />
-          </Routes>
+          {role === "driver" ? (
+            <Routes>
+              <Route path="/driver" element={<DriverPage />} />
+              <Route path="/routes" element={<RoutesPage />} />
+              <Route path="*" element={<Navigate to="/driver" replace />} />
+            </Routes>
+          ) : (
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/routes" element={<RoutesPage />} />
+              <Route path="/book" element={<BookingPage />} />
+              <Route path="/tickets" element={<TicketsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          )}
         </main>
       </div>
     </div>

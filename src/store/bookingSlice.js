@@ -85,6 +85,27 @@ const bookingSlice = createSlice({
         ticket.holdExpiresAt = null;
       }
     },
+    boardPassenger(state, action) {
+      const { ticketNo, idChecked } = action.payload;
+      const ticket = state.savedTickets.find((t) => t.ticketNo === ticketNo);
+      if (ticket && ticket.status === "Confirmed") {
+        ticket.status = "Boarded";
+        // Discounted passenger who cannot show a valid ID pays the discount back at boarding.
+        ticket.balanceDue = ticket.discount > 0 && !idChecked ? ticket.discount : 0;
+      }
+    },
+    markPassengerNoShow(state, action) {
+      const ticket = state.savedTickets.find((t) => t.ticketNo === action.payload);
+      if (ticket && ticket.status === "Confirmed") ticket.status = "Passenger no-show";
+    },
+    reportDriverNoShow(state, action) {
+      const ticket = state.savedTickets.find((t) => t.ticketNo === action.payload.ticketNo);
+      if (ticket && ticket.status === "Confirmed") {
+        ticket.status = "Refunded";
+        ticket.refund = ticket.total;
+        ticket.refundReason = "Driver did not pick up the passenger";
+      }
+    },
     expireHolds(state, action) {
       state.savedTickets.forEach((t) => {
         if (t.status === "Pending payment" && t.holdExpiresAt && t.holdExpiresAt < action.payload) {
@@ -95,5 +116,5 @@ const bookingSlice = createSlice({
   }
 });
 
-export const { updateDraft, submitBooking, payTicket, cancelTicket, expireHolds } = bookingSlice.actions;
+export const { updateDraft, submitBooking, payTicket, cancelTicket, expireHolds, boardPassenger, markPassengerNoShow, reportDriverNoShow } = bookingSlice.actions;
 export default bookingSlice.reducer;
