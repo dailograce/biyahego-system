@@ -1,5 +1,5 @@
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
-import { BusFront, CalendarCheck, LayoutDashboard, LogOut, Menu, Route as RouteIcon, ClipboardList, ShieldCheck, TicketCheck, UserRound, X } from "lucide-react";
+import { Activity, BusFront, CalendarCheck, LayoutDashboard, LogOut, Menu, Route as RouteIcon, ClipboardList, ShieldCheck, TicketCheck, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import Dashboard from "./pages/Dashboard.jsx";
 import RoutesPage from "./pages/RoutesPage.jsx";
@@ -7,16 +7,19 @@ import BookingPage from "./pages/BookingPage.jsx";
 import TicketsPage from "./pages/TicketsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import DriverPage from "./pages/DriverPage.jsx";
+import TrafficPage from "./pages/TrafficPage.jsx";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/routes", label: "Routes", icon: RouteIcon },
   { to: "/book", label: "Book", icon: CalendarCheck },
-  { to: "/tickets", label: "Tickets", icon: TicketCheck }
+  { to: "/tickets", label: "Tickets", icon: TicketCheck },
+  { to: "/traffic", label: "Live Traffic", icon: Activity }
 ];
 
 const driverNavItems = [
   { to: "/driver", label: "Driver Trips", icon: ClipboardList },
+  { to: "/traffic", label: "Live Traffic", icon: Activity },
   { to: "/routes", label: "Routes", icon: RouteIcon }
 ];
 
@@ -91,6 +94,7 @@ function App() {
           {role === "driver" ? (
             <Routes>
               <Route path="/driver" element={<DriverPage />} />
+              <Route path="/traffic" element={<TrafficPage />} />
               <Route path="/routes" element={<RoutesPage />} />
               <Route path="*" element={<Navigate to="/driver" replace />} />
             </Routes>
@@ -100,6 +104,7 @@ function App() {
               <Route path="/routes" element={<RoutesPage />} />
               <Route path="/book" element={<BookingPage />} />
               <Route path="/tickets" element={<TicketsPage />} />
+              <Route path="/traffic" element={<TrafficPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           )}
