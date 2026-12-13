@@ -14,6 +14,9 @@ export const ROUTE_PATHS = {
   "BX-412": [[100, 318], [200, 298], [320, 308], [440, 288], [540, 303]]
 };
 
+export const pathFor = (route, index) => ROUTE_PATHS[route.id] || Object.values(ROUTE_PATHS)[index % Object.keys(ROUTE_PATHS).length];
+export const plateFor = (route, index) => route.plateNumber || PLATES[route.id] || Object.values(PLATES)[index % Object.keys(PLATES).length];
+
 export const PLATES = { "BX-101": "ABC 1234", "BX-204": "KLM 5821", "BX-318": "NPQ 3407", "BX-412": "TUV 9012" };
 
 export function trafficAt(routeIndex, tick) {

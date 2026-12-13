@@ -10,7 +10,7 @@ function RouteCard({ route }) {
   return (
     <article className={`route-card ${active ? "is-selected" : ""}`}>
       <div className="route-card-top">
-        <span className="route-id">{route.id}</span>
+        <span className="route-id">{route.code || route.id}</span>
         <span className={`status-badge ${route.status.toLowerCase().replace(" ", "-")}`}>{route.status}</span>
       </div>
       <h3>{route.origin} to {route.destination}</h3>

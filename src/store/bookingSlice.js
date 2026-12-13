@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { generatePin } from "../utils/security.js";
+import { isLive } from "../services/api.js";
 
 export const HOLD_MS = 10 * 60 * 1000;
 
@@ -10,7 +11,7 @@ const initialState = {
   seats: 1,
   passengerType: "regular",
   idNumber: "",
-  savedTickets: [
+  savedTickets: isLive ? [] : [
     {
       ticketNo: "TKT-24081",
       passenger: "Sample Passenger",

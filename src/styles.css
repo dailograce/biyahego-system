@@ -967,3 +967,7 @@ button {
 .status-badge.light { background: #dff5ea; color: var(--success); }
 .status-badge.moderate { background: #fff4d6; color: #8a5a00; }
 .status-badge.heavy { background: #fde8e6; color: var(--danger); }
+
+/* Live mode */
+.status-badge.pending { background: #fff4d6; color: #8a5a00; }
+.booking-form select { width: 100%; }

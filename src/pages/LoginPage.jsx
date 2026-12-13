@@ -1,9 +1,13 @@
 import { BusFront, Eye, EyeOff, LockKeyhole, Mail, MapPin, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { apiRequest, isLive } from "../services/api.js";
 
 function LoginPage({ onLogin }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [loading, setLoading] = useState(false);
+  const notice = location.state?.message;
   const [form, setForm] = useState({ email: "", password: "", role: "passenger" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -13,9 +17,10 @@ function LoginPage({ onLogin }) {
     setError("");
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) {
+    if (loading) return;
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
       setError("Enter a valid email address.");
       return;
     }
@@ -24,9 +29,28 @@ function LoginPage({ onLogin }) {
       return;
     }
 
-    const name = form.email.split("@")[0].replace(/[._-]/g, " ");
-    onLogin(name || "Commuter", form.role);
-    navigate("/");
+    if (!isLive) {
+      const name = form.email.split("@")[0].replace(/[._-]/g, " ");
+      onLogin(name || "Commuter", form.role);
+      navigate("/");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const data = await apiRequest("/auth/login", { method: "POST", body: JSON.stringify({ email: form.email.trim(), password: form.password }) });
+      const role = data.user.role === "driver" ? "driver" : data.user.role === "customer" ? "passenger" : null;
+      if (!role) {
+        setError("This app is for passengers and drivers. Admin accounts use the admin tools.");
+        return;
+      }
+      onLogin(data.user.full_name, role, { token: data.access_token, user: data.user });
+      navigate("/");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -56,10 +80,11 @@ function LoginPage({ onLogin }) {
           <div>
             <p className="eyebrow">Welcome back</p>
             <h2>Sign in to BIYAHEGO</h2>
-            <p className="login-subtitle">Use any valid email and a password with at least 6 characters for this frontend demo.</p>
+            <p className="login-subtitle">{isLive ? "Sign in with your BIYAHEGO account." : "Use any valid email and a password with at least 6 characters for this frontend demo."}</p>
           </div>
 
           <form className="login-form" onSubmit={handleSubmit} noValidate>
+            {notice && <p className="success-message" role="status">{notice}</p>}
             {error && <p className="error-message" role="alert">{error}</p>}
             <label>
               Email address
@@ -74,21 +99,21 @@ function LoginPage({ onLogin }) {
                 <button type="button" className="password-toggle" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
               </span>
             </label>
-            <fieldset className="role-picker">
+            {!isLive && <fieldset className="role-picker">
               <legend>Sign in as</legend>
               {[["passenger", "Passenger"], ["driver", "Driver"]].map(([value, label]) => (
                 <label key={value} className="remember-option">
                   <input type="radio" name="role" value={value} checked={form.role === value} onChange={() => updateField("role", value)} /> {label}
                 </label>
               ))}
-            </fieldset>
-            <div className="login-options">
+            </fieldset>}
+            {!isLive && <div className="login-options">
               <label className="remember-option"><input type="checkbox" /> Remember me</label>
               <button type="button" className="text-button">Forgot password?</button>
-            </div>
-            <button className="primary-button login-submit" type="submit"><MapPin size={18} aria-hidden="true" /> Sign in and view routes</button>
+            </div>}
+            <button className="primary-button login-submit" type="submit" disabled={loading}><MapPin size={18} aria-hidden="true" /> Sign in and view routes</button>
           </form>
-          <p className="login-footer">New passenger? <Link to="/login">Create an account</Link></p>
+          <p className="login-footer">New passenger? <Link to={isLive ? "/register" : "/login"}>Create an account</Link></p>
         </div>
       </section>
     </main>

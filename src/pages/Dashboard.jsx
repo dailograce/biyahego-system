@@ -40,9 +40,11 @@ function Dashboard() {
         <h2>Core commuter flow</h2>
         <div className="timeline">
           <span>Search route</span>
-          <span>Review fare</span>
-          <span>Reserve seat</span>
-          <span>Show ticket</span>
+          <span>Review fare and discount</span>
+          <span>Reserve seat (10-minute hold)</span>
+          <span>Pay to confirm</span>
+          <span>Show boarding PIN to driver</span>
+          <span>Track vehicle traffic</span>
         </div>
       </section>
     </div>

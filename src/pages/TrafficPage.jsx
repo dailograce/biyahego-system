@@ -2,7 +2,7 @@ import { Activity, AlertTriangle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchRoutes } from "../store/routeSlice.js";
-import { PLATES, ROUTE_PATHS, TRAFFIC, minutesBetween, pointAt, trafficAt } from "../utils/traffic.js";
+import { TRAFFIC, minutesBetween, pathFor, plateFor, pointAt, trafficAt } from "../utils/traffic.js";
 
 function TrafficPage() {
   const dispatch = useDispatch();
@@ -19,7 +19,7 @@ function TrafficPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const routes = items.filter((route) => ROUTE_PATHS[route.id]);
+  const routes = items.slice(0, 6);
 
   useEffect(() => {
     setProgress((previous) => {
@@ -40,7 +40,9 @@ function TrafficPage() {
     return {
       route, key, level,
       delay: Math.round(duration * (TRAFFIC.light.speed / level.speed - 1)),
-      position: pointAt(ROUTE_PATHS[route.id], progress[route.id] ?? index * 0.2)
+      path: pathFor(route, index),
+      plate: plateFor(route, index),
+      position: pointAt(pathFor(route, index), progress[route.id] ?? index * 0.2)
     };
   });
   const heavy = rows.filter((row) => row.key === "heavy");
@@ -64,14 +66,13 @@ function TrafficPage() {
 
       <div className="traffic-map">
         <svg viewBox="0 0 600 340" role="img" aria-label="Schematic map of vehicles on Butuan City routes, colored by traffic level">
-          {rows.map(({ route, level, position }) => {
-            const points = ROUTE_PATHS[route.id];
+          {rows.map(({ route, level, position, path: points, plate }) => {
             return (
               <g key={route.id}>
                 <polyline points={points.map((p) => p.join(",")).join(" ")} fill="none" stroke={level.color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />
                 <text x={points[0][0]} y={points[0][1] - 12} fontSize="12" fill="#14213d" fontWeight="700">{route.id}</text>
                 <circle cx={position[0]} cy={position[1]} r="9" fill={level.color} stroke="#fff" strokeWidth="3" />
-                <text x={position[0]} y={position[1] - 14} fontSize="10" textAnchor="middle" fill="#14213d">{PLATES[route.id]}</text>
+                <text x={position[0]} y={position[1] - 14} fontSize="10" textAnchor="middle" fill="#14213d">{plate}</text>
               </g>
             );
           })}
@@ -89,9 +90,9 @@ function TrafficPage() {
             <tr><th>Vehicle</th><th>Route</th><th>Speed</th><th>Traffic</th><th>Estimated delay</th></tr>
           </thead>
           <tbody>
-            {rows.map(({ route, key, level, delay }) => (
+            {rows.map(({ route, key, level, delay, plate }) => (
               <tr key={route.id}>
-                <td>{PLATES[route.id]}<small>{route.vehicle}</small></td>
+                <td>{plate}<small>{route.vehicle}</small></td>
                 <td>{route.id}<small>{route.origin} to {route.destination}</small></td>
                 <td>{level.speed} km/h</td>
                 <td><span className={`status-badge ${key}`}>{level.label}</span></td>
