@@ -11,6 +11,7 @@ import TrafficPage from "./pages/TrafficPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import LiveBookingPage from "./pages/LiveBookingPage.jsx";
 import LiveTicketsPage from "./pages/LiveTicketsPage.jsx";
+import LiveDriverPage from "./pages/LiveDriverPage.jsx";
 import { isLive } from "./services/api.js";
 
 const navItems = [
@@ -26,15 +27,6 @@ const driverNavItems = [
   { to: "/traffic", label: "Live Traffic", icon: Activity },
   { to: "/routes", label: "Routes", icon: RouteIcon }
 ];
-
-function LiveDriverNotice() {
-  return (
-    <section className="stack">
-      <h2>Driver tools</h2>
-      <p className="notice">Your driver account is connected. The trip manifest, PIN check, and no-show tools are being connected to the server and will appear here.</p>
-    </section>
-  );
-}
 
 function App() {
   const [open, setOpen] = useState(false);
@@ -116,7 +108,7 @@ function App() {
         <main className="content">
           {role === "driver" ? (
             <Routes>
-              <Route path="/driver" element={isLive ? <LiveDriverNotice /> : <DriverPage />} />
+              <Route path="/driver" element={isLive ? <LiveDriverPage token={session?.token} /> : <DriverPage />} />
               <Route path="/traffic" element={<TrafficPage />} />
               <Route path="/routes" element={<RoutesPage />} />
               <Route path="*" element={<Navigate to="/driver" replace />} />
